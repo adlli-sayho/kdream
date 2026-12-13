@@ -19,7 +19,7 @@ content:
         label: SEO 기본 설명
         type: text
       - name: siteUrl
-        label: 배포 도메인 URL (https:// 포함)
+        label: 배포 도메인 URL (https 포함)
         type: string
         required: true
       - name: contactEmail
@@ -74,7 +74,7 @@ content:
         type: string
         required: true
       - name: toolPath
-        label: 연결 경로 (예: /tools/char-counter)
+        label: "연결 경로 (예: /tools/char-counter)"
         type: string
         required: true
       - name: description
@@ -95,7 +95,7 @@ content:
         type: string
         default: "🛠️"
       - name: badge
-        label: 뱃지 (예: 인기, NEW)
+        label: "뱃지 (예: 인기, NEW)"
         type: string
       - name: order
         label: 정렬 순서 (작을수록 먼저 표시)
@@ -164,4 +164,3 @@ content:
     label: ads.txt (애드센스 소유권 확인)
     type: file
     path: public/ads.txt
-    format: raw
