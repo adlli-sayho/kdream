@@ -1,0 +1,107 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+---
+
+<PortalLayout
+  title="디데이(D-Day) 계산기"
+  description="목표일까지 남은 일수, 시작일부터 지난 일수, 특정 일수 뒤의 날짜를 간편하게 계산합니다."
+>
+  <section class="content-surface">
+    <div class="article-header">
+      <span class="hero-badge">날짜·생활 도구</span>
+      <h1 class="article-title">디데이(D-Day) & 날짜 계산기</h1>
+      <p class="hero-subtitle" style="margin-bottom: 0;">
+        시험일, 여행, 기념일, 프로젝트 마감일까지 남은 일수와 날짜를 즉시 확인하세요.
+      </p>
+    </div>
+
+    <div class="tool-workspace">
+      <div class="sidebar-card" style="background: var(--bg-page);">
+        <h2 style="margin: 0 0 12px; font-size: 1.05rem;">1. 두 날짜 사이 일수 (D-Day) 계산</h2>
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="dday-base">기준일</label>
+            <input type="date" id="dday-base" class="field-input" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="dday-target">목표일</label>
+            <input type="date" id="dday-target" class="field-input" />
+          </div>
+        </div>
+        <div class="result-banner" id="dday-result" style="margin-top: 14px;">
+          날짜를 선택하면 D-Day가 표시됩니다.
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="background: var(--bg-page);">
+        <h2 style="margin: 0 0 12px; font-size: 1.05rem;">2. 기준일로부터 N일 후 / 전 날짜</h2>
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="add-base">기준일</label>
+            <input type="date" id="add-base" class="field-input" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="add-days">더하거나 뺄 일수 (음수 가능)</label>
+            <input type="number" id="add-days" class="field-input" value="100" />
+          </div>
+        </div>
+        <div class="result-banner" id="add-result" style="margin-top: 14px;">
+          계산된 날짜가 여기에 표시됩니다.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <AdSlot slotType="inArticle" />
+</PortalLayout>
+
+<script is:inline>
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  const todayStr = `${yyyy}-${mm}-${dd}`;
+
+  const ddayBase = document.getElementById('dday-base');
+  const ddayTarget = document.getElementById('dday-target');
+  const addBase = document.getElementById('add-base');
+  const addDays = document.getElementById('add-days');
+
+  ddayBase.value = todayStr;
+  const nextMonth = new Date(today.getTime() + 30 * 86400000);
+  ddayTarget.value = nextMonth.toISOString().slice(0, 10);
+  addBase.value = todayStr;
+
+  function calcDday() {
+    if (!ddayBase.value || !ddayTarget.value) return;
+    const base = new Date(ddayBase.value + 'T00:00:00');
+    const target = new Date(ddayTarget.value + 'T00:00:00');
+    const diff = Math.round((target - base) / 86400000);
+    const label = diff === 0 ? 'D-Day (당일)' : diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
+    document.getElementById('dday-result').textContent =
+      `${label} · 기준일로부터 ${Math.abs(diff).toLocaleString('ko-KR')}일 ${diff >= 0 ? '남음' : '지남'}`;
+  }
+
+  function calcAddDays() {
+    if (!addBase.value) return;
+    const base = new Date(addBase.value + 'T00:00:00');
+    const days = parseInt(addDays.value || '0', 10);
+    const resultDate = new Date(base.getTime() + days * 86400000);
+    const formatted = new Intl.DateTimeFormat('ko-KR', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      weekday: 'long',
+    }).format(resultDate);
+    document.getElementById('add-result').textContent = `계산된 날짜: ${formatted}`;
+  }
+
+  ddayBase.addEventListener('input', calcDday);
+  ddayTarget.addEventListener('input', calcDday);
+  addBase.addEventListener('input', calcAddDays);
+  addDays.addEventListener('input', calcAddDays);
+
+  calcDday();
+  calcAddDays();
+</script>

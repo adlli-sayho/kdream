@@ -1,0 +1,167 @@
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: site
+    label: 사이트 설정 & 애드센스
+    type: file
+    path: src/data/site.json
+    fields:
+      - name: siteTitle
+        label: 사이트 제목
+        type: string
+        required: true
+      - name: siteTagline
+        label: 사이트 한 줄 소개
+        type: string
+      - name: siteDescription
+        label: SEO 기본 설명
+        type: text
+      - name: siteUrl
+        label: 배포 도메인 URL (https:// 포함)
+        type: string
+        required: true
+      - name: contactEmail
+        label: 운영자 문의 이메일
+        type: string
+      - name: heroBadge
+        label: 메인 상단 뱃지 문구
+        type: string
+      - name: heroTitle
+        label: 메인 히어로 제목
+        type: string
+      - name: heroSubtitle
+        label: 메인 히어로 설명
+        type: text
+      - name: adsense
+        label: 구글 애드센스 설정
+        type: object
+        fields:
+          - name: enabled
+            label: 애드센스 스크립트 활성화
+            type: boolean
+            default: false
+          - name: publisherId
+            label: 게시자 ID (ca-pub-XXXXXXXXXXXXXXXX)
+            type: string
+          - name: sidebarSlot
+            label: 좌측 사이드바 광고 슬롯 ID (PC)
+            type: string
+          - name: inArticleSlot
+            label: 본문 중간 광고 슬롯 ID
+            type: string
+          - name: footerSlot
+            label: 하단 광고 슬롯 ID
+            type: string
+          - name: showPlaceholder
+            label: 광고 비활성화 시 영역 미리보기 표시
+            type: boolean
+            default: true
+      - name: footerNotice
+        label: 푸터 안내 문구
+        type: text
+
+  - name: tools
+    label: 무료 도구 카드
+    type: collection
+    path: src/content/tools
+    view:
+      fields: [title, category, order, published]
+    fields:
+      - name: title
+        label: 도구 이름
+        type: string
+        required: true
+      - name: toolPath
+        label: 연결 경로 (예: /tools/char-counter)
+        type: string
+        required: true
+      - name: description
+        label: 카드 설명
+        type: text
+        required: true
+      - name: category
+        label: 카테고리
+        type: select
+        options:
+          values:
+            - 문서·텍스트
+            - 계산·금융
+            - 날짜·생활
+            - 개발·변환
+      - name: icon
+        label: 아이콘 (이모지)
+        type: string
+        default: "🛠️"
+      - name: badge
+        label: 뱃지 (예: 인기, NEW)
+        type: string
+      - name: order
+        label: 정렬 순서 (작을수록 먼저 표시)
+        type: number
+        default: 10
+      - name: featured
+        label: 홈 상단 추천 표시
+        type: boolean
+        default: true
+      - name: published
+        label: 공개 여부
+        type: boolean
+        default: true
+      - name: body
+        label: 도구 상세 설명 (선택)
+        type: rich-text
+
+  - name: posts
+    label: 팁 & 가이드 글
+    type: collection
+    path: src/content/posts
+    view:
+      fields: [title, category, pubDate, published]
+    fields:
+      - name: title
+        label: 글 제목
+        type: string
+        required: true
+      - name: description
+        label: 요약 설명 (SEO)
+        type: text
+        required: true
+      - name: pubDate
+        label: 작성일
+        type: date
+        required: true
+      - name: category
+        label: 카테고리
+        type: select
+        options:
+          values:
+            - 생산성 팁
+            - 디지털 활용
+            - 생활·재테크
+            - 블로그·SEO
+      - name: tags
+        label: 태그
+        type: string
+        list: true
+      - name: thumbnail
+        label: 대표 이미지
+        type: image
+      - name: featured
+        label: 주요 글 표시
+        type: boolean
+        default: false
+      - name: published
+        label: 공개 여부
+        type: boolean
+        default: true
+      - name: body
+        label: 본문 내용
+        type: rich-text
+
+  - name: ads_txt
+    label: ads.txt (애드센스 소유권 확인)
+    type: file
+    path: public/ads.txt
+    format: raw

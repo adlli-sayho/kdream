@@ -1,0 +1,156 @@
+---
+import { getCollection } from 'astro:content';
+import PortalLayout from '../layouts/PortalLayout.astro';
+import AdSlot from '../components/AdSlot.astro';
+import siteData from '../data/site.json';
+
+const tools = (await getCollection('tools', ({ data }) => data.published))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const posts = (await getCollection('posts', ({ data }) => data.published))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categories = ['전체', ...Array.from(new Set(tools.map((t) => t.data.category)))];
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat('ko-KR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
+---
+
+<PortalLayout>
+  <section class="hero-box">
+    {siteData.heroBadge && <span class="hero-badge">{siteData.heroBadge}</span>}
+    <h1 class="hero-title">{siteData.heroTitle}</h1>
+    <p class="hero-subtitle">{siteData.heroSubtitle}</p>
+
+    <div class="search-bar-wrap">
+      <input
+        type="search"
+        id="portal-search"
+        class="search-input"
+        placeholder="도구 이름이나 팁 키워드를 검색하세요 (예: 글자수, 할인율, 단축키)"
+        aria-label="도구 및 팁 검색"
+      />
+    </div>
+
+    <div class="filter-pills" id="category-filters" role="group" aria-label="도구 카테고리 필터">
+      {categories.map((cat, idx) => (
+        <button
+          type="button"
+          class={`filter-pill ${idx === 0 ? 'active' : ''}`}
+          data-category={cat}
+        >
+          {cat}
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="tools-heading">
+    <div class="section-header">
+      <h2 id="tools-heading" class="section-title">무료 웹 도구</h2>
+      <a href="/tools" class="section-more">전체 보기 →</a>
+    </div>
+
+    <div class="tools-grid" id="tools-grid">
+      {tools.map((tool) => (
+        <a
+          href={tool.data.toolPath}
+          class="tool-card searchable-item"
+          data-category={tool.data.category}
+          data-search={`${tool.data.title} ${tool.data.description} ${tool.data.category}`.toLowerCase()}
+        >
+          <div class="tool-card-top">
+            <span class="tool-icon" aria-hidden="true">{tool.data.icon}</span>
+            {tool.data.badge && (
+              <span class={`tool-badge ${tool.data.badge === '인기' ? 'hot' : ''}`}>
+                {tool.data.badge}
+              </span>
+            )}
+          </div>
+          <h3 class="tool-title">{tool.data.title}</h3>
+          <p class="tool-desc">{tool.data.description}</p>
+          <div class="tool-meta">
+            <span>{tool.data.category}</span>
+            <span class="tool-go">바로 사용하기 →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <AdSlot slotType="inArticle" />
+
+  <section aria-labelledby="posts-heading">
+    <div class="section-header">
+      <h2 id="posts-heading" class="section-title">최신 팁 & 가이드</h2>
+      <a href="/posts" class="section-more">더 보기 →</a>
+    </div>
+
+    <div class="posts-grid" id="posts-grid">
+      {posts.map((post) => (
+        <a
+          href={`/posts/${post.id}`}
+          class="post-card searchable-item"
+          data-category="전체"
+          data-search={`${post.data.title} ${post.data.description} ${post.data.category} ${post.data.tags.join(' ')}`.toLowerCase()}
+        >
+          {post.data.thumbnail && (
+            <div class="post-thumb">
+              <img src={post.data.thumbnail} alt={post.data.title} loading="lazy" />
+            </div>
+          )}
+          <div class="post-body">
+            <span class="post-cat">{post.data.category}</span>
+            <h3 class="post-title">{post.data.title}</h3>
+            <p class="post-desc">{post.data.description}</p>
+            <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</PortalLayout>
+
+<script is:inline>
+  const searchInput = document.getElementById('portal-search');
+  const filterBtns = document.querySelectorAll('#category-filters .filter-pill');
+  const toolCards = document.querySelectorAll('#tools-grid .tool-card');
+  const postCards = document.querySelectorAll('#posts-grid .post-card');
+
+  let activeCategory = '전체';
+
+  function applyFilter() {
+    const query = (searchInput?.value || '').trim().toLowerCase();
+
+    toolCards.forEach((card) => {
+      const cat = card.getAttribute('data-category') || '';
+      const text = card.getAttribute('data-search') || '';
+      const matchCat = activeCategory === '전체' || cat === activeCategory;
+      const matchQuery = !query || text.includes(query);
+      card.style.display = matchCat && matchQuery ? '' : 'none';
+    });
+
+    postCards.forEach((card) => {
+      const text = card.getAttribute('data-search') || '';
+      const matchQuery = !query || text.includes(query);
+      card.style.display = matchQuery ? '' : 'none';
+    });
+  }
+
+  searchInput?.addEventListener('input', applyFilter);
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.getAttribute('data-category') || '전체';
+      applyFilter();
+    });
+  });
+</script>

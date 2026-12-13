@@ -1,0 +1,19 @@
+{
+  "siteTitle": "K-Dream 포털",
+  "siteTagline": "일상과 업무를 빠르게 해결하는 무료 웹 도구 & 실전 팁 포털",
+  "siteDescription": "글자수 세기, 퍼센트 계산기, 디데이 계산기 등 설치 없이 바로 쓰는 무료 웹 도구와 생산성·디지털 활용 팁을 한곳에서 만나보세요.",
+  "siteUrl": "https://kdream.pages.dev",
+  "contactEmail": "contact@example.com",
+  "heroBadge": "설치 없이 바로 쓰는 무료 웹 유틸리티",
+  "heroTitle": "필요한 도구와 실전 팁을 한곳에서",
+  "heroSubtitle": "회원가입이나 앱 설치 없이 브라우저에서 즉시 사용할 수 있는 무료 도구와 일상에 도움이 되는 핵심 가이드를 모았습니다.",
+  "adsense": {
+    "enabled": false,
+    "publisherId": "ca-pub-0000000000000000",
+    "sidebarSlot": "1111111111",
+    "inArticleSlot": "2222222222",
+    "footerSlot": "3333333333",
+    "showPlaceholder": true
+  },
+  "footerNotice": "본 사이트의 모든 무료 도구는 브라우저 내에서만 처리되며 입력한 데이터를 서버에 저장하지 않습니다."
+}

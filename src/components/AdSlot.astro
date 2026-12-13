@@ -1,0 +1,62 @@
+---
+import siteData from '../data/site.json';
+
+interface Props {
+  slotType: 'sidebar' | 'inArticle' | 'footer';
+  className?: string;
+}
+
+const { slotType, className = '' } = Astro.props;
+const { adsense } = siteData;
+
+const slotMap = {
+  sidebar: {
+    id: adsense.sidebarSlot,
+    label: '좌측 사이드바 광고 (PC)',
+    boxClass: 'ad-sidebar-box',
+    format: 'vertical',
+  },
+  inArticle: {
+    id: adsense.inArticleSlot,
+    label: '본문 중간 광고',
+    boxClass: 'ad-inarticle-box',
+    format: 'auto',
+  },
+  footer: {
+    id: adsense.footerSlot,
+    label: '하단 광고',
+    boxClass: 'ad-footer-box',
+    format: 'auto',
+  },
+} as const;
+
+const current = slotMap[slotType];
+const isLive = adsense.enabled && adsense.publisherId && current.id;
+const showPreview = !isLive && adsense.showPlaceholder;
+---
+
+{(isLive || showPreview) && (
+  <aside class={`ad-slot-wrap ${current.boxClass} ${className}`} aria-label={current.label}>
+    <div class="ad-slot-label">ADVERTISEMENT</div>
+    {isLive ? (
+      <>
+        <ins
+          class="adsbygoogle"
+          style="display:block"
+          data-ad-client={adsense.publisherId}
+          data-ad-slot={current.id}
+          data-ad-format={current.format}
+          data-full-width-responsive="true"
+        ></ins>
+        <script is:inline>
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+      </>
+    ) : (
+      <div class="ad-placeholder">
+        <strong>{current.label}</strong>
+        <span>Pages CMS에서 애드센스 ID를 입력하면 광고가 표시됩니다.</span>
+      </div>
+    )}
+  </aside>
+)}

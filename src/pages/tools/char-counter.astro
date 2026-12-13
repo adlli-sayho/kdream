@@ -1,0 +1,137 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+---
+
+<PortalLayout
+  title="글자수 세기"
+  description="공백 포함·제외 글자수, 단어 수, 줄 수, UTF-8 바이트, 예상 읽기 시간을 실시간으로 계산하는 무료 글자수 세기 도구입니다."
+>
+  <section class="content-surface">
+    <div class="article-header">
+      <span class="hero-badge">문서·텍스트 도구</span>
+      <h1 class="article-title">글자수 세기 & 바이트 계산기</h1>
+      <p class="hero-subtitle" style="margin-bottom: 0;">
+        텍스트를 입력하거나 붙여넣으면 공백 포함/제외 글자수와 바이트를 즉시 계산합니다.
+      </p>
+    </div>
+
+    <div class="tool-workspace">
+      <div class="stats-grid" aria-live="polite">
+        <div class="stat-box">
+          <span class="stat-value" id="stat-with-space">0</span>
+          <span class="stat-label">공백 포함</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-without-space">0</span>
+          <span class="stat-label">공백 제외</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-words">0</span>
+          <span class="stat-label">단어 수</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-lines">0</span>
+          <span class="stat-label">줄 수</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-bytes">0</span>
+          <span class="stat-label">UTF-8 바이트</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-read-time">0초</span>
+          <span class="stat-label">예상 읽기 시간</span>
+        </div>
+      </div>
+
+      <textarea
+        id="char-input"
+        class="tool-textarea"
+        placeholder="여기에 글자를 입력하거나 붙여넣어 주세요..."
+        aria-label="글자수 세기 입력창"
+      ></textarea>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btn-copy">텍스트 복사</button>
+        <button type="button" class="btn" id="btn-trim-spaces">연속 공백 정리</button>
+        <button type="button" class="btn" id="btn-remove-breaks">줄바꿈 제거</button>
+        <button type="button" class="btn" id="btn-clear">초기화</button>
+      </div>
+    </div>
+  </section>
+
+  <AdSlot slotType="inArticle" />
+
+  <section class="content-surface prose">
+    <h2>글자수 세기 활용 팁</h2>
+    <ul>
+      <li><strong>공백 포함</strong>: 네이버 블로그, 자기소개서, 대부분의 공모전 접수 기준입니다.</li>
+      <li><strong>공백 제외</strong>: 원고지 분량 산정이나 순수 텍스트 분량을 확인할 때 유용합니다.</li>
+      <li><strong>개인정보 안심</strong>: 입력하신 모든 문장은 브라우저 내에서만 계산되며 서버로 전송되지 않습니다.</li>
+    </ul>
+  </section>
+</PortalLayout>
+
+<script is:inline>
+  const input = document.getElementById('char-input');
+  const elWithSpace = document.getElementById('stat-with-space');
+  const elWithoutSpace = document.getElementById('stat-without-space');
+  const elWords = document.getElementById('stat-words');
+  const elLines = document.getElementById('stat-lines');
+  const elBytes = document.getElementById('stat-bytes');
+  const elReadTime = document.getElementById('stat-read-time');
+
+  const encoder = new TextEncoder();
+
+  function updateStats() {
+    const text = input.value;
+    const withSpace = text.length;
+    const withoutSpace = text.replace(/\s/g, '').length;
+    const trimmed = text.trim();
+    const words = trimmed ? trimmed.split(/\s+/).length : 0;
+    const lines = text ? text.split(/\r\n|\r|\n/).length : 0;
+    const bytes = encoder.encode(text).length;
+
+    const seconds = Math.ceil((withoutSpace / 450) * 60);
+    const readLabel =
+      seconds === 0
+        ? '0초'
+        : seconds < 60
+          ? `${seconds}초`
+          : `${Math.floor(seconds / 60)}분 ${seconds % 60}초`;
+
+    elWithSpace.textContent = withSpace.toLocaleString('ko-KR');
+    elWithoutSpace.textContent = withoutSpace.toLocaleString('ko-KR');
+    elWords.textContent = words.toLocaleString('ko-KR');
+    elLines.textContent = lines.toLocaleString('ko-KR');
+    elBytes.textContent = bytes.toLocaleString('ko-KR');
+    elReadTime.textContent = readLabel;
+  }
+
+  input?.addEventListener('input', updateStats);
+
+  document.getElementById('btn-copy')?.addEventListener('click', async () => {
+    if (!input.value) return;
+    await navigator.clipboard.writeText(input.value);
+    const btn = document.getElementById('btn-copy');
+    const prev = btn.textContent;
+    btn.textContent = '복사 완료!';
+    setTimeout(() => (btn.textContent = prev), 1500);
+  });
+
+  document.getElementById('btn-trim-spaces')?.addEventListener('click', () => {
+    input.value = input.value.replace(/[ \t]+/g, ' ').trim();
+    updateStats();
+  });
+
+  document.getElementById('btn-remove-breaks')?.addEventListener('click', () => {
+    input.value = input.value.replace(/\r?\n+/g, ' ').replace(/\s+/g, ' ').trim();
+    updateStats();
+  });
+
+  document.getElementById('btn-clear')?.addEventListener('click', () => {
+    input.value = '';
+    updateStats();
+    input.focus();
+  });
+</script>

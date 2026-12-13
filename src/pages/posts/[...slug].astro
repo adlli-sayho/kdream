@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => data.published);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const formattedDate = new Intl.DateTimeFormat('ko-KR', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+}).format(post.data.pubDate);
+---
+
+<PortalLayout title={post.data.title} description={post.data.description}>
+  <article class="content-surface">
+    <header class="article-header">
+      <span class="post-cat">{post.data.category}</span>
+      <h1 class="article-title">{post.data.title}</h1>
+      <div class="article-meta">
+        <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+        {post.data.tags.length > 0 && (
+          <span>태그: {post.data.tags.map((t) => `#${t}`).join(' ')}</span>
+        )}
+      </div>
+    </header>
+
+    {post.data.thumbnail && (
+      <div style="margin-bottom: 22px; border-radius: 12px; overflow: hidden;">
+        <img src={post.data.thumbnail} alt={post.data.title} />
+      </div>
+    )}
+
+    <AdSlot slotType="inArticle" className="article-mid-ad" />
+
+    <div class="prose" style="margin-top: 22px;">
+      <Content />
+    </div>
+  </article>
+</PortalLayout>

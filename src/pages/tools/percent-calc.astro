@@ -1,0 +1,123 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+---
+
+<PortalLayout
+  title="퍼센트·할인율 계산기"
+  description="전체 값의 비율, 할인 적용 최종 금액, 두 값의 증감률(%)을 빠르게 계산하는 무료 온라인 계산기입니다."
+>
+  <section class="content-surface">
+    <div class="article-header">
+      <span class="hero-badge">계산·금융 도구</span>
+      <h1 class="article-title">퍼센트 · 할인율 계산기</h1>
+      <p class="hero-subtitle" style="margin-bottom: 0;">
+        할인 가격, 비율 계산, 증감률을 숫자를 입력하는 즉시 자동으로 계산합니다.
+      </p>
+    </div>
+
+    <div class="tool-workspace">
+      <div class="sidebar-card" style="background: var(--bg-page);">
+        <h2 style="margin: 0 0 12px; font-size: 1.05rem;">1. 할인율 적용 가격 계산</h2>
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="disc-price">정가 (원)</label>
+            <input type="number" id="disc-price" class="field-input" value="50000" min="0" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="disc-rate">할인율 (%)</label>
+            <input type="number" id="disc-rate" class="field-input" value="20" min="0" max="100" />
+          </div>
+        </div>
+        <div class="result-banner" id="disc-result" style="margin-top: 14px;">
+          최종 결제 금액: 40,000원 (10,000원 할인)
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="background: var(--bg-page);">
+        <h2 style="margin: 0 0 12px; font-size: 1.05rem;">2. 전체 값의 N% 계산</h2>
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="pct-total">전체 값</label>
+            <input type="number" id="pct-total" class="field-input" value="100000" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pct-rate">비율 (%)</label>
+            <input type="number" id="pct-rate" class="field-input" value="15" />
+          </div>
+        </div>
+        <div class="result-banner" id="pct-result" style="margin-top: 14px;">
+          결과: 15,000
+        </div>
+      </div>
+
+      <div class="sidebar-card" style="background: var(--bg-page);">
+        <h2 style="margin: 0 0 12px; font-size: 1.05rem;">3. 증감률(%) 계산</h2>
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="chg-from">기존 값</label>
+            <input type="number" id="chg-from" class="field-input" value="100" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="chg-to">변경 값</label>
+            <input type="number" id="chg-to" class="field-input" value="125" />
+          </div>
+        </div>
+        <div class="result-banner" id="chg-result" style="margin-top: 14px;">
+          증감률: +25% (25 증가)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <AdSlot slotType="inArticle" />
+</PortalLayout>
+
+<script is:inline>
+  function fmt(n) {
+    return Number.isFinite(n)
+      ? n.toLocaleString('ko-KR', { maximumFractionDigits: 2 })
+      : '0';
+  }
+
+  function calcDiscount() {
+    const price = parseFloat(document.getElementById('disc-price').value) || 0;
+    const rate = parseFloat(document.getElementById('disc-rate').value) || 0;
+    const saved = price * (rate / 100);
+    const finalPrice = price - saved;
+    document.getElementById('disc-result').textContent =
+      `최종 결제 금액: ${fmt(finalPrice)}원 (${fmt(saved)}원 할인)`;
+  }
+
+  function calcPercent() {
+    const total = parseFloat(document.getElementById('pct-total').value) || 0;
+    const rate = parseFloat(document.getElementById('pct-rate').value) || 0;
+    const val = total * (rate / 100);
+    document.getElementById('pct-result').textContent = `결과: ${fmt(val)}`;
+  }
+
+  function calcChange() {
+    const from = parseFloat(document.getElementById('chg-from').value) || 0;
+    const to = parseFloat(document.getElementById('chg-to').value) || 0;
+    if (from === 0) {
+      document.getElementById('chg-result').textContent = '기존 값이 0이면 증감률을 계산할 수 없습니다.';
+      return;
+    }
+    const diff = to - from;
+    const pct = (diff / Math.abs(from)) * 100;
+    const sign = pct > 0 ? '+' : '';
+    const word = diff >= 0 ? '증가' : '감소';
+    document.getElementById('chg-result').textContent =
+      `증감률: ${sign}${fmt(pct)}% (${fmt(Math.abs(diff))} ${word})`;
+  }
+
+  ['disc-price', 'disc-rate'].forEach((id) =>
+    document.getElementById(id)?.addEventListener('input', calcDiscount)
+  );
+  ['pct-total', 'pct-rate'].forEach((id) =>
+    document.getElementById(id)?.addEventListener('input', calcPercent)
+  );
+  ['chg-from', 'chg-to'].forEach((id) =>
+    document.getElementById(id)?.addEventListener('input', calcChange)
+  );
+</script>

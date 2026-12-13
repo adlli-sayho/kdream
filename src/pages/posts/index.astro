@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+const posts = (await getCollection('posts', ({ data }) => data.published))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat('ko-KR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
+---
+
+<PortalLayout
+  title="팁 & 가이드"
+  description="생산성 향상, 디지털 활용법, 블로그 및 생활에 바로 써먹는 실전 가이드를 모아두었습니다."
+>
+  <section class="content-surface">
+    <div class="article-header">
+      <span class="hero-badge">TIPS & GUIDES</span>
+      <h1 class="article-title">팁 & 가이드</h1>
+      <p class="hero-subtitle" style="margin-bottom: 0;">
+        일상과 업무에 바로 적용할 수 있는 실용적인 노하우를 정리했습니다.
+      </p>
+    </div>
+
+    <div class="posts-grid">
+      {posts.map((post) => (
+        <a href={`/posts/${post.id}`} class="post-card">
+          {post.data.thumbnail && (
+            <div class="post-thumb">
+              <img src={post.data.thumbnail} alt={post.data.title} loading="lazy" />
+            </div>
+          )}
+          <div class="post-body">
+            <span class="post-cat">{post.data.category}</span>
+            <h2 class="post-title">{post.data.title}</h2>
+            <p class="post-desc">{post.data.description}</p>
+            <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <AdSlot slotType="inArticle" />
+</PortalLayout>
