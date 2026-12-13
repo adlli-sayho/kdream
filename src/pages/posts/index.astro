@@ -20,21 +20,23 @@ const formatDate = (date: Date) =>
 >
   <section class="content-surface">
     <div class="article-header">
-      <span class="hero-badge">TIPS & GUIDES</span>
+      <span class="badge-pill">TIPS & GUIDES</span>
       <h1 class="article-title">팁 & 가이드</h1>
-      <p class="hero-subtitle" style="margin-bottom: 0;">
+      <p class="hero-subtitle" style="margin: 0; text-align: left;">
         일상과 업무에 바로 적용할 수 있는 실용적인 노하우를 정리했습니다.
       </p>
     </div>
 
-    <div class="posts-grid">
+    <div class="grid-3">
       {posts.map((post) => (
         <a href={`/posts/${post.id}`} class="post-card">
-          {post.data.thumbnail && (
-            <div class="post-thumb">
+          <div class="post-thumb">
+            {post.data.thumbnail ? (
               <img src={post.data.thumbnail} alt={post.data.title} loading="lazy" />
-            </div>
-          )}
+            ) : (
+              <span class="post-thumb-placeholder" aria-hidden="true">📝</span>
+            )}
+          </div>
           <div class="post-body">
             <span class="post-cat">{post.data.category}</span>
             <h2 class="post-title">{post.data.title}</h2>

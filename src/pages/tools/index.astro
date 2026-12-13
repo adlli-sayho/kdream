@@ -13,29 +13,29 @@ const tools = (await getCollection('tools', ({ data }) => data.published))
 >
   <section class="content-surface">
     <div class="article-header">
-      <span class="hero-badge">FREE WEB TOOLS</span>
+      <span class="badge-pill">FREE WEB TOOLS</span>
       <h1 class="article-title">무료 웹 도구 모음</h1>
-      <p class="hero-subtitle" style="margin-bottom: 0;">
+      <p class="hero-subtitle" style="margin: 0; text-align: left;">
         입력한 데이터는 서버로 전송되지 않고 사용자의 브라우저 안에서만 안전하게 처리됩니다.
       </p>
     </div>
 
-    <div class="tools-grid">
+    <div class="grid-3">
       {tools.map((tool) => (
         <a href={tool.data.toolPath} class="tool-card">
           <div class="tool-card-top">
             <span class="tool-icon" aria-hidden="true">{tool.data.icon}</span>
             {tool.data.badge && (
-              <span class={`tool-badge ${tool.data.badge === '인기' ? 'hot' : ''}`}>
+              <span class={`badge-pill ${tool.data.badge === '인기' ? 'hot' : ''}`}>
                 {tool.data.badge}
               </span>
             )}
           </div>
           <h2 class="tool-title">{tool.data.title}</h2>
           <p class="tool-desc">{tool.data.description}</p>
-          <div class="tool-meta">
-            <span>{tool.data.category}</span>
-            <span class="tool-go">열기 →</span>
+          <div class="tool-footer">
+            <span style="color: var(--muted);">{tool.data.category}</span>
+            <span class="tool-arrow">열기 →</span>
           </div>
         </a>
       ))}

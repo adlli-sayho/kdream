@@ -10,72 +10,110 @@ const tools = (await getCollection('tools', ({ data }) => data.published))
 const posts = (await getCollection('posts', ({ data }) => data.published))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
-const categories = ['전체', ...Array.from(new Set(tools.map((t) => t.data.category)))];
-
 const formatDate = (date: Date) =>
   new Intl.DateTimeFormat('ko-KR', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   }).format(date);
+
+const resourceCards = [
+  {
+    icon: '💡',
+    title: '생산성 · 글쓰기 Tip',
+    desc: '글자수 맞추기, 문서 정리 등 바로 써먹는 실무 노하우를 모았습니다.',
+    tag: '글쓰기 · 편집 노하우',
+    href: '/posts',
+  },
+  {
+    icon: '⚡',
+    title: '브라우저 활용 꿀팁',
+    desc: '단축키와 웹 도구로 반복 작업을 절반으로 줄이는 방법을 소개합니다.',
+    tag: '업무 효율 · 단축키',
+    href: '/posts',
+  },
+  {
+    icon: '📘',
+    title: '정적 웹 · SEO 가이드',
+    desc: '빠른 정적 사이트 운영과 애드센스·검색 최적화 기본기를 정리했습니다.',
+    tag: '운영 · SEO 기본',
+    href: '/posts',
+  },
+];
 ---
 
 <PortalLayout>
-  <section class="hero-box">
-    {siteData.heroBadge && <span class="hero-badge">{siteData.heroBadge}</span>}
+  <header class="hero">
+    <div class="hero-emoji" aria-hidden="true">✨</div>
     <h1 class="hero-title">{siteData.heroTitle}</h1>
     <p class="hero-subtitle">{siteData.heroSubtitle}</p>
 
-    <div class="search-bar-wrap">
+    <div class="hero-pills">
+      <span class="hero-pill">🎁 무료로 쓸 수 있어요</span>
+      <span class="hero-pill">⚡ 작업 시간을 아껴보세요</span>
+      <span class="hero-pill">✨ 설치 없이 바로 활용해보세요</span>
+    </div>
+
+    <div class="hero-search-wrap">
       <input
         type="search"
         id="portal-search"
         class="search-input"
-        placeholder="도구 이름이나 팁 키워드를 검색하세요 (예: 글자수, 할인율, 단축키)"
+        placeholder="필요한 도구나 팁 키워드를 검색해 보세요..."
         aria-label="도구 및 팁 검색"
       />
     </div>
+  </header>
 
-    <div class="filter-pills" id="category-filters" role="group" aria-label="도구 카테고리 필터">
-      {categories.map((cat, idx) => (
-        <button
-          type="button"
-          class={`filter-pill ${idx === 0 ? 'active' : ''}`}
-          data-category={cat}
-        >
-          {cat}
-        </button>
-      ))}
-    </div>
-  </section>
-
-  <section aria-labelledby="tools-heading">
+  <section class="section-card" aria-labelledby="tools-heading">
     <div class="section-header">
-      <h2 id="tools-heading" class="section-title">무료 웹 도구</h2>
+      <h2 id="tools-heading" class="section-title">작업 시간을 줄여주는 무료 도구</h2>
       <a href="/tools" class="section-more">전체 보기 →</a>
     </div>
 
-    <div class="tools-grid" id="tools-grid">
+    <div class="grid-3" id="tools-grid">
       {tools.map((tool) => (
         <a
           href={tool.data.toolPath}
-          class="tool-card searchable-item"
-          data-category={tool.data.category}
+          class="tool-card"
           data-search={`${tool.data.title} ${tool.data.description} ${tool.data.category}`.toLowerCase()}
         >
           <div class="tool-card-top">
             <span class="tool-icon" aria-hidden="true">{tool.data.icon}</span>
             {tool.data.badge && (
-              <span class={`tool-badge ${tool.data.badge === '인기' ? 'hot' : ''}`}>
+              <span class={`badge-pill ${tool.data.badge === '인기' ? 'hot' : ''}`}>
                 {tool.data.badge}
               </span>
             )}
           </div>
           <h3 class="tool-title">{tool.data.title}</h3>
           <p class="tool-desc">{tool.data.description}</p>
-          <div class="tool-meta">
-            <span>{tool.data.category}</span>
-            <span class="tool-go">바로 사용하기 →</span>
+          <div class="tool-footer">
+            <span style="color: var(--muted);">{tool.data.category}</span>
+            <span class="tool-arrow">바로 쓰기 →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section-card" aria-labelledby="resources-heading">
+    <div class="section-header">
+      <h2 id="resources-heading" class="section-title">무료 자료 & 가이드</h2>
+      <a href="/posts" class="section-more">모두 보기 →</a>
+    </div>
+
+    <div class="grid-3">
+      {resourceCards.map((item) => (
+        <a href={item.href} class="tool-card">
+          <div class="tool-card-top">
+            <span class="tool-icon" aria-hidden="true">{item.icon}</span>
+          </div>
+          <h3 class="tool-title">{item.title}</h3>
+          <p class="tool-desc">{item.desc}</p>
+          <div class="tool-footer">
+            <span class="badge-pill ok">{item.tag}</span>
+            <span class="tool-arrow">→</span>
           </div>
         </a>
       ))}
@@ -84,25 +122,26 @@ const formatDate = (date: Date) =>
 
   <AdSlot slotType="inArticle" />
 
-  <section aria-labelledby="posts-heading">
+  <section class="section-card" aria-labelledby="posts-heading">
     <div class="section-header">
-      <h2 id="posts-heading" class="section-title">최신 팁 & 가이드</h2>
+      <h2 id="posts-heading" class="section-title">새로 올라온 자료</h2>
       <a href="/posts" class="section-more">더 보기 →</a>
     </div>
 
-    <div class="posts-grid" id="posts-grid">
+    <div class="grid-3" id="posts-grid">
       {posts.map((post) => (
         <a
           href={`/posts/${post.id}`}
-          class="post-card searchable-item"
-          data-category="전체"
+          class="post-card"
           data-search={`${post.data.title} ${post.data.description} ${post.data.category} ${post.data.tags.join(' ')}`.toLowerCase()}
         >
-          {post.data.thumbnail && (
-            <div class="post-thumb">
+          <div class="post-thumb">
+            {post.data.thumbnail ? (
               <img src={post.data.thumbnail} alt={post.data.title} loading="lazy" />
-            </div>
-          )}
+            ) : (
+              <span class="post-thumb-placeholder" aria-hidden="true">📝</span>
+            )}
+          </div>
           <div class="post-body">
             <span class="post-cat">{post.data.category}</span>
             <h3 class="post-title">{post.data.title}</h3>
@@ -119,38 +158,20 @@ const formatDate = (date: Date) =>
 
 <script is:inline>
   const searchInput = document.getElementById('portal-search');
-  const filterBtns = document.querySelectorAll('#category-filters .filter-pill');
   const toolCards = document.querySelectorAll('#tools-grid .tool-card');
   const postCards = document.querySelectorAll('#posts-grid .post-card');
 
-  let activeCategory = '전체';
-
-  function applyFilter() {
-    const query = (searchInput?.value || '').trim().toLowerCase();
+  searchInput?.addEventListener('input', () => {
+    const query = (searchInput.value || '').trim().toLowerCase();
 
     toolCards.forEach((card) => {
-      const cat = card.getAttribute('data-category') || '';
       const text = card.getAttribute('data-search') || '';
-      const matchCat = activeCategory === '전체' || cat === activeCategory;
-      const matchQuery = !query || text.includes(query);
-      card.style.display = matchCat && matchQuery ? '' : 'none';
+      card.style.display = !query || text.includes(query) ? '' : 'none';
     });
 
     postCards.forEach((card) => {
       const text = card.getAttribute('data-search') || '';
-      const matchQuery = !query || text.includes(query);
-      card.style.display = matchQuery ? '' : 'none';
-    });
-  }
-
-  searchInput?.addEventListener('input', applyFilter);
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeCategory = btn.getAttribute('data-category') || '전체';
-      applyFilter();
+      card.style.display = !query || text.includes(query) ? '' : 'none';
     });
   });
 </script>
