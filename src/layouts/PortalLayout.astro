@@ -98,14 +98,22 @@ const adsenseEnabled = siteData.adsense?.enabled && siteData.adsense?.publisherI
 
         <div class="side-panel-group-label">바로 써보기</div>
         <ul class="side-panel-list">
-          {sortedTools.map((tool) => (
-            <li>
-              <a href={tool.data.toolPath} class="side-panel-link">
-                <span>{tool.data.icon} {tool.data.title}</span>
-                {tool.data.badge && <span class="badge-pill">{tool.data.badge}</span>}
-              </a>
-            </li>
-          ))}
+          {sortedTools.map((tool) => {
+            const isExternal = tool.data.toolPath.startsWith('http');
+            return (
+              <li>
+                <a
+                  href={tool.data.toolPath}
+                  class="side-panel-link"
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                >
+                  <span>{tool.data.icon} {tool.data.title}</span>
+                  {tool.data.badge && <span class="badge-pill">{tool.data.badge}</span>}
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
         <div class="side-panel-group-label">추천 가이드</div>

@@ -74,7 +74,7 @@ content:
         type: string
         required: true
       - name: toolPath
-        label: "연결 경로 (예: /tools/char-counter)"
+        label: "연결 경로 또는 외부 URL (예: /tools/char-counter, https://...)"
         type: string
         required: true
       - name: description
@@ -90,6 +90,7 @@ content:
             - 계산·금융
             - 날짜·생활
             - 개발·변환
+            - 음악·미디어
       - name: icon
         label: 아이콘 (이모지)
         type: string

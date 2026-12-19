@@ -72,28 +72,33 @@ const resourceCards = [
     </div>
 
     <div class="grid-3" id="tools-grid">
-      {tools.map((tool) => (
-        <a
-          href={tool.data.toolPath}
-          class="tool-card"
-          data-search={`${tool.data.title} ${tool.data.description} ${tool.data.category}`.toLowerCase()}
-        >
-          <div class="tool-card-top">
-            <span class="tool-icon" aria-hidden="true">{tool.data.icon}</span>
-            {tool.data.badge && (
-              <span class={`badge-pill ${tool.data.badge === '인기' ? 'hot' : ''}`}>
-                {tool.data.badge}
-              </span>
-            )}
-          </div>
-          <h3 class="tool-title">{tool.data.title}</h3>
-          <p class="tool-desc">{tool.data.description}</p>
-          <div class="tool-footer">
-            <span style="color: var(--muted);">{tool.data.category}</span>
-            <span class="tool-arrow">바로 쓰기 →</span>
-          </div>
-        </a>
-      ))}
+      {tools.map((tool) => {
+        const isExternal = tool.data.toolPath.startsWith('http');
+        return (
+          <a
+            href={tool.data.toolPath}
+            class="tool-card"
+            data-search={`${tool.data.title} ${tool.data.description} ${tool.data.category}`.toLowerCase()}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+          >
+            <div class="tool-card-top">
+              <span class="tool-icon" aria-hidden="true">{tool.data.icon}</span>
+              {tool.data.badge && (
+                <span class={`badge-pill ${tool.data.badge === '인기' ? 'hot' : ''}`}>
+                  {tool.data.badge}
+                </span>
+              )}
+            </div>
+            <h3 class="tool-title">{tool.data.title}</h3>
+            <p class="tool-desc">{tool.data.description}</p>
+            <div class="tool-footer">
+              <span style="color: var(--muted);">{tool.data.category}</span>
+              <span class="tool-arrow">{isExternal ? '앱 열기 ↗' : '바로 쓰기 →'}</span>
+            </div>
+          </a>
+        );
+      })}
     </div>
   </section>
 
