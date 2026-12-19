@@ -81,7 +81,6 @@ const adsenseEnabled = siteData.adsense?.enabled && siteData.adsense?.publisherI
           <a href="/" class={`nav-link ${currentPath === '/' ? 'active' : ''}`}>홈</a>
           <a href="/tools" class={`nav-link ${currentPath.startsWith('/tools') ? 'active' : ''}`}>무료 도구</a>
           <a href="/posts" class={`nav-link ${currentPath.startsWith('/posts') ? 'active' : ''}`}>팁 & 가이드</a>
-          <a href="/affiliate" class={`nav-link ${currentPath === '/affiliate' ? 'active' : ''}`}>운영 안내</a>
           <a href="/tools/char-counter" class="nav-link highlight">인기 도구 바로쓰기</a>
         </nav>
       </div>
@@ -118,11 +117,6 @@ const adsenseEnabled = siteData.adsense?.enabled && siteData.adsense?.publisherI
               </a>
             </li>
           ))}
-          <li>
-            <a href="/affiliate" class="side-panel-link red-hl">
-              <span>광고 · 제휴 안내</span>
-            </a>
-          </li>
         </ul>
       </div>
     </aside>
